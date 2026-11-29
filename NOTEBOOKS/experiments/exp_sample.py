@@ -6,7 +6,7 @@ import time
 
 from helper.experiment import run_experiment
 from helper.dataset import LOADING_MODE
-from helper.exp_config import BASE_CONFIG, SELECTED_CLASSES, DATA_ROOT, TEST, TRAIN, VALIDATION
+from helper.exp_config import build_config, SELECTED_CLASSES, DATA_ROOT, TEST, TRAIN, VALIDATION
 from helper.exp_records import create_experiment_record, update_experiment_record
 from helper.exp_report import save_experiment_report
 
@@ -15,7 +15,7 @@ if __name__ == "__main__":
     print(f"Created experiment with ID: {exp_id}")
     print("Experiment is running...")
 
-    cfg = cp.deepcopy(BASE_CONFIG)
+    cfg = build_config(exp_id)
     cfg.name = "sample_experiment"  # TODO: set a meaningful experiment name
     cfg.prefix = exp_id
 
@@ -26,7 +26,7 @@ if __name__ == "__main__":
     cfg.set_dataset(DATA_ROOT, TEST, SELECTED_CLASSES, loading_mode=loading_mode)
 
     cfg.store_history = f'reports/{exp_id}_history.csv'
-    cfg.model_name = f'models/{exp_id}.keras'
+    cfg.model_name = f'models/{exp_id}_{int(time.time())}.keras'
 
     print("Datasets have been set.")
 

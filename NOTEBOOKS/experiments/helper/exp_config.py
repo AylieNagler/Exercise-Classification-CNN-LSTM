@@ -29,40 +29,40 @@ def _classes_to_dict(classes):
 
 CLASS_MAP = _classes_to_dict(SELECTED_CLASSES)
 
-def _build_baseline_config(prefix='baseline'):
+def build_config(prefix='baseline'):
     input_shape=(16, 224, 224, 3)
-    base_cfg = ExperimentConfig(name='Baseline',
+    cfg = ExperimentConfig(name='Baseline',
                                 prefix=prefix,
                                 ignore_atts=['setting', 'training_dataset',
                                              'validation_dataset', 'test_dataset'])
-    base_cfg.setting = '-'
+    cfg.setting = '-'
 
-    base_cfg.epoch = 300
-    base_cfg.batch_size = 8
+    cfg.epoch = 300
+    cfg.batch_size = 8
 
-    base_cfg.set_input_layer(input_shape)
-    base_cfg.set_cnn_layer(ResNet50V2,
+    cfg.set_input_layer(input_shape)
+    cfg.set_cnn_layer(ResNet50V2,
                         weights='imagenet',
                         include_top=False,
                         pooling='avg',
                         input_shape=input_shape[1:],
                         trainable=False,    # Freeze the CNN in the baseline configuration
                         time_distributed=True)
-    base_cfg.add_rnn_layer(LSTM, 256)
-    base_cfg.dropout = 0.5
-    base_cfg.set_output_layer(len(SELECTED_CLASSES), 'softmax')
+    cfg.add_rnn_layer(LSTM, 256)
+    cfg.dropout = 0.5
+    cfg.set_output_layer(len(SELECTED_CLASSES), 'softmax')
 
-    base_cfg.set_compile_config(Adam, 0.001,
+    cfg.set_compile_config(Adam, 0.001,
                             'sparse_categorical_crossentropy',
                             ['accuracy'])
-    base_cfg.set_early_stopping_config(monitor='val_loss',
+    cfg.set_early_stopping_config(monitor='val_loss',
                                     patience=50,
                                     restore_best_weights=True)
 
-    base_cfg.f1_average = 'macro'
+    cfg.f1_average = 'macro'
 
     #output_name = f'{base_cfg.prefix}_{datetime.datetime.now().strftime("%Y%m%d_%H%M%S")}'
     
-    return base_cfg
+    return cfg
 
-BASE_CONFIG = _build_baseline_config()
+BASE_CONFIG = build_config()

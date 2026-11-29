@@ -39,9 +39,8 @@ def create_experiment_record(exp_id=None):
     # Assuming you run the experiment in the project directory
     git_info = utils.get_git_info()
     if exp_id is None:
-        exp_number = len(df) + 1
-        timestamp = int(datetime.now().timestamp())
-        exp_id = f"exp_{exp_number:03d}_{git_info['user_name']}_{timestamp}"
+        exp_number = len(df)
+        exp_id = f"exp_{exp_number:03d}_{git_info['user_name']}"
     record = {
         'experiment_id': exp_id,
         'operator': git_info['user_name'],
