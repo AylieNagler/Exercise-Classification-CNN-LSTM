@@ -14,6 +14,7 @@ EXP_RECORDS_FILE = "experiment_records.csv"
 RECORD_COLUMNS = [
     'experiment_id',
     'operator',
+    'purpose',
     'abstract',
     'result',
     'status',
@@ -44,6 +45,7 @@ def create_experiment_record(exp_id=None):
     record = {
         'experiment_id': exp_id,
         'operator': git_info['user_name'],
+        'purpose': '.',
         'abstract': '.',
         'result': '.',
         'status': 'running',
