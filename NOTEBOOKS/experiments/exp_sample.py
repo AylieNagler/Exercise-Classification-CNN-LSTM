@@ -25,6 +25,9 @@ if __name__ == "__main__":
     cfg.set_dataset(DATA_ROOT, VALIDATION, SELECTED_CLASSES, loading_mode=loading_mode)
     cfg.set_dataset(DATA_ROOT, TEST, SELECTED_CLASSES, loading_mode=loading_mode)
 
+    cfg.store_history = f'reports/{exp_id}_history.csv'
+    cfg.model_name = f'models/{exp_id}.keras'
+
     print("Datasets have been set.")
 
     # run experiment
@@ -34,10 +37,10 @@ if __name__ == "__main__":
     print(f"Experiment took {end_time - start_time:.2f} seconds.")
 
     update_experiment_record(exp_id, 'finished', end_time - start_time)
-    save_experiment_report("reports/experiment_reports.csv", exp_id, res, end_time - start_time)
+    save_experiment_report("reports/experiment_reports.csv", exp_id, res, round(end_time - start_time, 2))
     
-    model_name = cfg.gen_stored_model_filename()
-    model.save("models/" + model_name)
-    print(f"Model saved as {model_name}")
+    # model_name = cfg.gen_stored_model_filename()
+    model.save(cfg.model_name)
+    print(f"Model saved as {cfg.model_name}")
 
     print(f"Experiment {exp_id} results:", res)
