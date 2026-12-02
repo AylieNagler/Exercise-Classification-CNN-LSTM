@@ -45,16 +45,15 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget,
     QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QProgressBar, QListWidget,
-    QSlider, QSplitter, QComboBox
+    QSlider, QSplitter, QComboBox, QFileDialog
 )
 from PySide6.QtGui import QImage
-from PySide6.QtCore import Qt, QThread, Signal, Slot
+from PySide6.QtCore import Qt, QThread, Signal, Slot, QUrl
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtMultimedia import (
     QCamera, QMediaCaptureSession, QMediaDevices, QMediaPlayer, QVideoFrame
 )
-from predict import Message, Predictor
-from frame_buffer import Frame, FrameBuffer
+from predict import Frame, Message, Predictor
 
 class MessageSubscriber(QThread):
     message_received = Signal(object)
@@ -78,8 +77,11 @@ class MessageSubscriber(QThread):
         self._msg_queue.put(self._STOP)
 
 class MainWindow(QMainWindow):
-    def __init__(self, msg_queue, predict_thd, frame_buffer):
+    def __init__(self, msg_queue, predict_thd, step=1):
         super().__init__()
+        
+        self._debug = False
+        # self._saved_frames = 0
         
         self._frame_count = 0
         self._confidence_threshold = 0.85
@@ -90,9 +92,11 @@ class MainWindow(QMainWindow):
         self._msg_subscriber.start()
         
         self._predict_thd = predict_thd
-        self._frame_buffer = frame_buffer
-
-        self._subscriber = self._frame_buffer.q
+        #self._frame_step = 6
+        # Sequentially process every frame
+        self._frame_step = step
+        if predict_thd:
+            self._subscriber = predict_thd.frame_queue
 
         self._setup_layout()
         
@@ -100,15 +104,13 @@ class MainWindow(QMainWindow):
         self._camera.stop()
         self._msg_subscriber.stop()
         self._predict_thd.stop()
-        self._frame_buffer.stop()
         self._msg_subscriber.wait()
         self._predict_thd.join()
-        self._frame_buffer.join()
         event.accept()
 
     def _setup_layout(self):
         self.setWindowTitle("Final Project Demo")
-        self.setGeometry(100, 100, 1000, 600)
+        self.setGeometry(100, 100, 1200, 800)
 
         splitter = QSplitter(Qt.Horizontal)
         
@@ -118,6 +120,7 @@ class MainWindow(QMainWindow):
         
         self._video_widget = QVideoWidget()
         self._video_widget.setStyleSheet("background-color: #20242B;")
+        self._video_widget.setAspectRatioMode(Qt.KeepAspectRatio)
 
         self._player = QMediaPlayer()
         self._player.setVideoOutput(self._video_widget)
@@ -129,9 +132,17 @@ class MainWindow(QMainWindow):
         # default to Live Camera
         self._source_selector.setCurrentIndex(0)
         # TOOD：initialize camera if Live Camera is selected
+        devices = QMediaDevices.videoInputs()
         self._camera = QCamera(
-            QMediaDevices.defaultVideoInput()
+            devices[0] if devices else QMediaDevices.defaultVideoInput()
         )
+        #for device in devices:
+        for fmt in devices[0].videoFormats():
+            resolution = fmt.resolution()
+            if resolution.width() >= 1280:
+                print("Found suitable resolution:", resolution)
+                self._camera.setCameraFormat(fmt)
+                break
         self._capture_session = QMediaCaptureSession(self)
         self._capture_session.setCamera(self._camera)
         self._capture_session.setVideoOutput(self._video_widget)
@@ -142,6 +153,7 @@ class MainWindow(QMainWindow):
         self._camera.start()
         
         self._source_button = QPushButton("Open File")
+        self._source_button.setVisible(False)
         self._progress_slider = QSlider(Qt.Horizontal)
         
         self._source_selector.currentIndexChanged.connect(
@@ -217,12 +229,22 @@ class MainWindow(QMainWindow):
         
     def on_source_changed(self, index: int):
         if index == 0:
-            print("Live Camera selected")
+            self._player.stop()
+            self._source_button.setDisabled(True)
+            self._source_button.setVisible(False)
+            self._capture_session.setVideoOutput(self._video_widget)
+            self._camera.start()
         elif index == 1:
-            print("Video File selected")
+            self._camera.stop()
+            self._player.setVideoOutput(self._video_widget)
+            self._source_button.setDisabled(False)
+            self._source_button.setVisible(True)
 
     def open_source(self):
-        print("Open source button clicked")
+        path, _ = QFileDialog.getOpenFileName(self, "Open Video File", "", "Video Files (*.mp4 *.avi *.mov)")
+        if path:
+            self._player.setSource(QUrl.fromLocalFile(path))
+            self._player.play()
         
     def on_threshold_changed(self, value: int):
         self._confidence_threshold = value / 100.0
@@ -236,20 +258,21 @@ class MainWindow(QMainWindow):
         if image.isNull():
             raise ValueError("Invalid video frame")
 
-        height = image.height()
-        width = image.width()
-        stride = image.bytesPerLine()
-
         data = np.frombuffer(
             image.constBits(),
             dtype=np.uint8
         )
+        #return data
 
+        height = image.height()
+        width = image.width()
+        stride = image.bytesPerLine()
+        
         data = data.reshape(height, stride)
-
         data = data[:, :width * 3]
+        # print("Reshaped data to:", data.shape)
 
-        return data.reshape(height, width, 3).copy()
+        return data.reshape(height, width, 3)
         
     @Slot(QVideoFrame)
     def on_video_frame(self, frame: QVideoFrame):
@@ -258,16 +281,37 @@ class MainWindow(QMainWindow):
         if not frame.isValid():
             return
         
+        self._frame_count += 1
+        if self._frame_count % self._frame_step > 0:
+            return
+        
+        if self._debug:
+            print(f"Frame resolution: {frame.width()}x{frame.height()}")
+            
         image = frame.toImage()
         if image.isNull():
             return
         
+        # if self._saved_frames < 16:
+        #     filename = f"./test/frame_{self._saved_frames:02d}.png"
+        #     print(f"Saving frame to {filename}")
+        #     image.save(filename)
+        #     self._saved_frames += 1
+        
+        if self._debug:
+            print(f"Image resolution: {image.width()}x{image.height()}")
+            
         # Convert QImage to numpy array
         image = self._frame_to_numpy(image)
-        # print("NumPy dtype:", getattr(image, "dtype", None))
-        # print("Shape:", getattr(image, "shape", None))
-        self._subscriber.put_nowait(Frame(image, self._frame_count, datetime.datetime.now().timestamp()))
-        self._frame_count += 1
+        if self._debug:
+            print("NumPy dtype:", getattr(image, "dtype", None))
+            print("Shape:", getattr(image, "shape", None))
+            self._debug = False
+            
+        try:
+            self._subscriber.put_nowait(Frame(image, self._frame_count, datetime.datetime.now().timestamp()))
+        except:
+            print(f"queue is full ({self._subscriber.qsize()})")
         
     @Slot(object)
     def on_message_received(self, message: Message):
@@ -298,7 +342,8 @@ def load_model(model_file):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     
-    model_file = 'baseline_20261122_pretrained.keras'
+    # model_file = 'baseline_20261122_pretrained.keras'
+    model_file = 'baseline2_1795930152.keras'
     # Initialize the frame buffer and prediction threads
     msg_queue = queue.Queue()
     selected_classes = ['BodyWeightSquats', 'Lunges', 'PushUps', 'WallPushups',
@@ -306,11 +351,9 @@ if __name__ == "__main__":
     
     model = load_model(model_file)
     predict_thd = Predictor(model, classes=selected_classes, subscriber=msg_queue)
-    frame_buffer = FrameBuffer(subscriber=predict_thd.frame_queue)
     predict_thd.start()
-    frame_buffer.start()
     
-    window = MainWindow(msg_queue, predict_thd, frame_buffer)
+    window = MainWindow(msg_queue, predict_thd)
     window.show()
 
     sys.exit(app.exec())
