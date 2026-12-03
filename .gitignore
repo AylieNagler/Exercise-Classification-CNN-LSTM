@@ -11,3 +11,4 @@ DATA/UCF-101
 *.zip
 .ipynb_checkpoints/
 __pycache__/
+.vscode/
