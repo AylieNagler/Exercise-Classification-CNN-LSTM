@@ -11,3 +11,7 @@ DATA/UCF-101
 *.zip
 .ipynb_checkpoints/
 __pycache__/
+
+# NoAction clips for the UCF101-style pipeline: push only the zip
+DATA/noaction_ucf101/
+!DATA/noaction_ucf101.zip
