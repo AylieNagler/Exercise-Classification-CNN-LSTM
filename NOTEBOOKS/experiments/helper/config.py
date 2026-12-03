@@ -161,7 +161,9 @@ class NNLayerConfig(LayerConfig):
         return self._fn
 
     def gen_layer_name(self, count):
-        self._name = f"{self._prefix}_{self._fn.__name__}_{count}"
+        self._name = f"{self._prefix}_{self._fn.__name__}"
+        if count:
+            self._name += f"_{count}"
         return self._name
 
 class CNNLayerConfig(LayerConfig):
