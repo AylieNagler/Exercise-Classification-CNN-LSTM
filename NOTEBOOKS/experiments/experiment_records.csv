@@ -1,3 +1,0 @@
-experiment_id,operator,purpose,abstract,result,status,created_at,updated_at,total_time
-baseline1,Tom,build a baseline with uniform sampling frames.,1. Moved expeirment code to Python scripts. <br>2. Changed trained CNN model to ResNet50V2.<br>3. Use tensorflow.data.dataset to reduce memory use.,"Got validation accuray 95.83%, macro F1 95.64%, and test accuracy 98.37%",finished,2026-11-28 22:15:08,2026-11-28 22:54:06,2338.0044360160828
-baseline2,Tom,build a baseline with sequential frames.,Use tensorflow.data.dataset to load frames sequentially from the clip files.,"Got validation accuray 97.91%, macro F1 97.45%, and test accuracy 98.21%",finished,2026-11-29 00:29:11,2026-11-29 09:10:21,31269.49039030075
