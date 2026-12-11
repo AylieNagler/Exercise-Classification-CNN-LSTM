@@ -1,0 +1,5 @@
+models/
+__pycache__/
+logs/
+.pytest_cache/
+workout_log.csv

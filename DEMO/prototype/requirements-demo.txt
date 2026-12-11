@@ -1,0 +1,20 @@
+# Aylie Lapierre Nagler
+# Student #: 0439007
+# COMP-3704
+# Project 4 — AI Personal Trainer (prototype app)
+# 2026-12-03
+#
+# Demo environment only (Python 3.12). The course notebooks keep using
+# the course requirements.txt.
+# Tested together on 2026-12-03: tensorflow 2.22.0, keras 3.15.1,
+# mediapipe 1.2.3, PySide6 6.12.1, opencv-python 5.1.0, numpy 2.5.5.
+# Tom's model was saved with Keras 3.16, so Keras 3 (TensorFlow 2.16+) is needed.
+
+tensorflow>=2.16
+keras>=3.10
+mediapipe
+PySide6>=6.5
+opencv-python
+piper-tts
+numpy
+pytest

@@ -1,0 +1,17 @@
+{
+  "run": "Base",
+  "parameters": "LSTM(256) | dropout 0.5 after | Adam 0.001 | patience 8",
+  "frames": 16,
+  "classes": [
+    "BodyWeightSquats",
+    "Lunges",
+    "PushUps",
+    "WallPushups",
+    "PullUps",
+    "HandstandPushups",
+    "JumpingJack",
+    "JumpRope",
+    "NoAction"
+  ],
+  "features": "ResNet50 (ImageNet, frozen, avg pooling), 224 px, resnet50.preprocess_input, frames evenly spaced over the clip"
+}

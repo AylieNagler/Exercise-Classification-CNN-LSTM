@@ -1,0 +1,18 @@
+{
+  "run": "Pose LSTM",
+  "parameters": "LSTM(256) | dropout 0.5 after | Adam 0.001 | patience 15",
+  "input": "pose",
+  "frames": 16,
+  "classes": [
+    "BodyWeightSquats",
+    "Lunges",
+    "PushUps",
+    "WallPushups",
+    "PullUps",
+    "HandstandPushups",
+    "JumpingJack",
+    "JumpRope",
+    "NoAction"
+  ],
+  "pose_features": "MediaPipe pose_landmarker_lite, image mode, on 224x224 frames; x times 4/3, centred on mid-hip, divided by torso length; 33 x (x, y) + 33 visibilities + 8 joint angles / 180; frames with no person are zeros; frames evenly spaced over the clip"
+}
