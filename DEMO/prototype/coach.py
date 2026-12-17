@@ -1,6 +1,6 @@
 """
 Aylie Lapierre Nagler
-Student #: 0439007
+Student #: removed
 COMP-3704
 Project 4 — AI Personal Trainer (prototype app)
 2026-12-06

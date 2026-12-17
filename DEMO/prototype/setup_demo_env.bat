@@ -1,6 +1,6 @@
 @echo off
 REM Aylie Lapierre Nagler
-REM Student #: 0439007
+REM Student #: removed
 REM COMP-3704
 REM Project 4 - AI Personal Trainer (prototype app)
 REM 2026-12-03
